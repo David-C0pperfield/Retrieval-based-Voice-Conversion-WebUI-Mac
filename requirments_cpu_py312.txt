@@ -1,4 +1,4 @@
-# Python 3.12 x64 / Windows + Linux / CPU
+# Python 3.12 / macOS (Apple Silicon, CPU+MPS) / Windows + Linux (CPU)
 #
 # Install the complete environment in one stage from the project root:
 #   python -m pip install -r requirments_cpu_py312.txt
@@ -12,10 +12,13 @@
 --extra-index-url https://mirrors.nju.edu.cn/pytorch/whl/cpu
 --extra-index-url https://pypi.org/simple
 
-torch==2.4.1+cpu
-torchaudio==2.4.1+cpu
-torchvision==0.19.1+cpu
+torch==2.4.1+cpu; platform_system != "Darwin"
+torchaudio==2.4.1+cpu; platform_system != "Darwin"
+torchvision==0.19.1+cpu; platform_system != "Darwin"
 torch-directml==0.2.5.dev240914; platform_system == "Windows"
+# -- macOS --torch==2.16.0; platform_system == "Darwin"
+torchaudio==2.11.1; platform_system == "Darwin"
+torchvision==0.29.2; platform_system == "Darwin"
 
 # Packaging support. Gradio 3.14 still imports pkg_resources, so Setuptools
 # must remain on the last generation that provides it.
