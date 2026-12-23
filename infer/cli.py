@@ -92,7 +92,7 @@ def resolve_model(value):
 def load_model_metadata(model_path):
     import torch
 
-    checkpoint = torch.load(str(model_path), map_location="cpu")
+    checkpoint = torch.load(str(model_path), map_location="cpu", weights_only=False)
     weight = checkpoint.get("weight", {}) if isinstance(checkpoint, dict) else {}
     embedding = weight.get("emb_g.weight")
     if embedding is None:

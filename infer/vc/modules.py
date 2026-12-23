@@ -171,7 +171,8 @@ class VC:
         if self.net_g is not None:
             clear_cuda_graph_cache(self.net_g)
 
-        self.cpt = torch.load(person, map_location="cpu")
+
+        self.cpt = torch.load(person, map_location="cpu", weights_only=False)
         self.tgt_sr = self.cpt["config"][-1]
         self.cpt["config"][-3] = self.cpt["weight"]["emb_g.weight"].shape[0]  # n_spk
         self.if_f0 = self.cpt.get("f0", 1)

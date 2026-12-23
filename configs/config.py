@@ -21,7 +21,14 @@ logger = logging.getLogger(__name__)
 def get_device_dtype_sm(idx) :
     cpu = torch.device("cpu")
     if not torch.cuda.is_available() or idx < 0 or idx >= torch.cuda.device_count():
-        return cpu, torch.float32, 0.0, 0.0
+        try:
+            mps = torch.backends.mps.is_available() and torch.backends.mps.is_built()
+            if mps:
+                mps = torch.device("mps")
+                return mps, torch.float32, 0.0, 0.0
+        except Exception:
+            logger.exception("Unable to inspect MPS device")
+            return cpu, torch.float32, 0.0, 0.0
 
     try:
         cuda = torch.device(f"cuda:{idx}")
@@ -100,10 +107,18 @@ def _detect_directml():
 
 
 DML_AVAILABLE, DML_DEVICE = _detect_directml()
+# MPS is only supported on Apple Silicon and Apple GPU devices.
+MPS_AVAILABLE = torch.backends.mps.is_available() and torch.backends.mps.is_built() 
 
 if GPU_PROFILES:
     infer_device, infer_dtype, _, infer_gpu_mem = max(
         GPU_PROFILES, key=lambda profile: (profile[2], profile[3])
+    )
+elif MPS_AVAILABLE:
+    infer_device, infer_dtype, infer_gpu_mem = (
+        torch.device("mps"),
+        torch.float32,
+        0.0,
     )
 else:
     infer_device, infer_dtype, infer_gpu_mem = (
@@ -120,6 +135,12 @@ if infer_device.type != "cuda":
             torch.float32,
             0.0,
         )
+    elif MPS_AVAILABLE:
+        infer_device, infer_dtype, infer_gpu_mem = (
+            torch.device("mps"),
+            torch.float32,
+            0.0,
+        ) 
     else:
         infer_device, infer_dtype, infer_gpu_mem = (
             torch.device("cpu"),
@@ -240,6 +261,12 @@ class Config:
                 self.preprocess_per = 3.0
             if self.gpu_mem <= 4:
                 self.preprocess_per = 3.0
+        elif infer_device.type == "mps":
+            self.device = str(infer_device)
+            self.dtype = torch.float32
+            self.is_half = False
+            self.preprocess_per = 3.0
+            logger.info("Selected MPS device: %s", self.device)
         else:
             logger.info("No supported Nvidia GPU found")
             self.device = self.instead = "cpu"
