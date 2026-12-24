@@ -20,6 +20,7 @@ from infer.vc.utils import *
 from i18n.i18n import I18nAuto
 from tools.progress import batch_status, should_report
 from tools.cuda_graph import clear_cuda_graph_cache
+from tools.device_memory import empty_device_cache
 
 
 i18n = I18nAuto()
@@ -127,8 +128,7 @@ class VC:
                 self.hubert_model = self.net_g = self.n_spk = self.hubert_model = (
                     self.tgt_sr
                 ) = None
-                if torch.cuda.is_available():
-                    torch.cuda.empty_cache()
+                empty_device_cache(self.config.device)
                 ###楼下不这么折腾清理不干净
                 self.if_f0 = self.cpt.get("f0", 1)
                 self.version = self.cpt.get("version", "v1")
@@ -147,8 +147,7 @@ class VC:
                     else:
                         self.net_g = SynthesizerTrnMs768NSFsid_nono(*self.cpt["config"])
                 del self.net_g, self.cpt
-                if torch.cuda.is_available():
-                    torch.cuda.empty_cache()
+                empty_device_cache(self.config.device)
             return (
                 {"visible": False, "__type__": "update"},
                 {"visible": False, "value": None, "__type__": "update"},

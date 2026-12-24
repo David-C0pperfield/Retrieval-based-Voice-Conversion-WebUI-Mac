@@ -4,6 +4,7 @@ import sys
 now_dir = os.path.dirname(os.path.abspath(__file__))
 
 from tools.file_io import read_text
+from tools.device_memory import empty_device_cache
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
@@ -566,7 +567,7 @@ if __name__ == "__main__":
             return True
 
         def start_vc(self):
-            torch.cuda.empty_cache()
+            empty_device_cache(self.config.device)
             self.rvc = rvc_for_realtime.RVC(
                 self.gui_config.pitch,
                 self.gui_config.formant,

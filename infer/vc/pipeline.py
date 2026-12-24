@@ -12,6 +12,7 @@ import numpy as np
 import parselmouth
 import torch
 import torch.nn.functional as F
+from tools.device_memory import empty_device_cache
 from scipy import signal
 
 from infer.hubert import extract_hubert_features
@@ -245,8 +246,7 @@ class Pipeline(object):
             audio1 = synthesized[0, 0].data.cpu().float().numpy()
             del hasp, synthesized
         del feats, p_len, padding_mask
-        if torch.cuda.is_available() and not cuda_graph_enabled(self.device):
-            torch.cuda.empty_cache()
+        empty_device_cache(self.device)
         t2 = ttime()
         times[0] += t1 - t0
         times[2] += t2 - t1
@@ -405,6 +405,5 @@ class Pipeline(object):
             max_int16 /= audio_max
         audio_opt = (audio_opt * max_int16).astype(np.int16)
         del pitch, pitchf, sid
-        if torch.cuda.is_available() and not cuda_graph_enabled(self.device):
-            torch.cuda.empty_cache()
+        empty_device_cache(self.device)
         return audio_opt
